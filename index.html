@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anime Series Guesser with Timer and Confirmation</title>
+<style>
+  body {
+    background-color: orange;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 2em;
+  }
+</style>
+</head>
+<body>
+<h1>SIGN</h1>
+<h2>Guess the Anime Series</h2>
+<p>Think of an anime series. I'll ask you some questions to try to guess it!</p>
+<div id="question-container">
+    <p id="question"></p>
+    <input type="text" id="answer-input" placeholder="Type your answer here" />
+    <button id="submit-answer">Submit</button>
+</div>
+<p id="timer"></p>
+<p id="result"></p>
+
+<script>
+const animeSeries = [
+  { title: "Naruto", description: "about a young ninja with a dream to become Hokage" },
+  { title: "One Piece", description: "a pirate searching for the ultimate treasure" },
+  { title: "Attack on Titan", description: "humans fighting against giant creatures" },
+  { title: "My Hero Academia", description: "a school for heroes with superpowers" },
+  { title: "Dragon Ball Z", description: "warriors defending Earth with powerful techniques" },
+  { title: "Death Note", description: "a notebook that kills anyone whose name is written in it" },
+  { title: "Tokyo Ghoul", description: "a college student becomes a ghoul after a chance encounter" },
+  { title: "Fullmetal Alchemist", description: "brothers seeking the Philosopher's Stone" },
+  { title: "Sword Art Online", description: "players trapped in a virtual reality MMORPG" },
+  { title: "Bleach", description: "a teenager with the ability to see ghosts becomes a Soul Reaper" },
+  { title: "Hunter x Hunter", description: "a young boy becomes a hunter to find his father" },
+  { title: "Fairy Tail", description: "a guild of wizards going on adventures" },
+  { title: "Black Clover", description: "a boy born without magic dreams of becoming the Wizard King" },
+  { title: "One Punch Man", description: "a hero who can defeat any opponent with a single punch" },
+  { title: "Demon Slayer", description: "a boy fights demons after his family is slaughtered" },
+  { title: "Re:Zero", description: "a young man trapped in a time loop in a fantasy world" },
+  { title: "Mob Psycho 100", description: "a young psychic with immense power tries to live a normal life" }
+];
+
+let possibleAnime = [...animeSeries];
+let currentQuestionIndex = 0;
+let timerInterval;
+let timeLeft = 20;
+
+const questionElement = document.getElementById('question');
+const resultElement = document.getElementById('result');
+const answerInput = document.getElementById('answer-input');
+const submitBtn = document.getElementById('submit-answer');
+const timerElement = document.getElementById('timer');
+
+function startTimer() {
+  timeLeft = 20;
+  timerElement.textContent = `Time remaining: ${timeLeft} seconds`;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft > 0) {
+      timerElement.textContent = `Time remaining: ${timeLeft} seconds`;
+    } else {
+      clearInterval(timerInterval);
+      timerElement.textContent = `Time's up!`;
+      // Auto-guess based on remaining options
+      if (possibleAnime.length === 1) {
+        resultElement.textContent = `Your anime series is probably: ${possibleAnime[0].title}!`;
+      } else if (possibleAnime.length > 1) {
+        resultElement.textContent = "Time's up! Couldn't narrow down further.";
+      } else {
+        resultElement.textContent = "Sorry, couldn't guess the anime.";
+      }
+      document.getElementById('question-container').style.display = 'none';
+    }
+  }, 1000);
+}
+
+function showQuestion() {
+  if (possibleAnime.length === 0) {
+    questionElement.textContent = "";
+    resultElement.textContent = "Sorry, I couldn't guess the anime based on these clues.";
+    document.getElementById('question-container').style.display = 'none';
+    clearInterval(timerInterval);
+    return;
+  }
+  if (possibleAnime.length === 1) {
+    questionElement.textContent = "";
+    resultElement.textContent = `Your anime series is probably: ${possibleAnime[0].title}!`;
+    document.getElementById('question-container').style.display = 'none';
+    clearInterval(timerInterval);
+    return;
+  }
+  const index = Math.floor(Math.random() * possibleAnime.length);
+  currentQuestionIndex = index;
+  questionElement.textContent = `Is the anime about ${possibleAnime[index].description}?`;
+  answerInput.value = "";
+  startTimer();
+}
+
+submitBtn.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  const userAnswer = answerInput.value.trim().toLowerCase();
+  const currentAnime = possibleAnime[currentQuestionIndex].title.toLowerCase();
+
+  // Check if the user's answer matches the current anime title
+  const isCorrect = userAnswer === currentAnime;
+
+  // Confirm correctness
+  if (isCorrect) {
+    resultElement.textContent = `Correct! The anime is ${possibleAnime[currentQuestionIndex].title}.`;
+  } else {
+    resultElement.textContent = `Wrong! The anime is ${possibleAnime[currentQuestionIndex].title}.`;
+    // Remove the current option if answer was wrong
+    possibleAnime.splice(currentQuestionIndex, 1);
+  }
+  setTimeout(showQuestion, 2000); // Show next question after 2 seconds
+});
+
+// Start the first question
+showQuestion();
+</script>
+</body>
+</html>
